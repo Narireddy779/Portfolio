@@ -1,0 +1,378 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Head from "next/head";
+import { FaLinkedin, FaGithub, FaEnvelope, FaPhone } from "react-icons/fa";
+
+export default function Portfolio() {
+  const [mounted, setMounted] = useState(false);
+  const [darkMode, setDarkMode] = useState<null | boolean>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") {
+      setDarkMode(true);
+      document.documentElement.classList.add("dark");
+    } else if (saved === "light") {
+      setDarkMode(false);
+      document.documentElement.classList.remove("dark");
+    } else {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setDarkMode(prefersDark);
+      document.documentElement.classList.toggle("dark", prefersDark);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (darkMode === null) return;
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  }, [darkMode]);
+
+  const contacts = [
+    {
+      icon: <FaLinkedin />,
+      url: "https://www.linkedin.com/in/narendra-reddy-83414b197/",
+      label: "LinkedIn",
+      display: "linkedin.com/in/narendra-reddy-83414b197",
+    },
+    {
+      icon: <FaGithub />,
+      url: "https://github.com/Narireddy779",
+      label: "GitHub",
+      display: "github.com/Narireddy779",
+    },
+    {
+      icon: <FaEnvelope />,
+      url: "mailto:narendradev266@gmail.com",
+      label: "Email",
+      display: "narendradev266@gmail.com",
+    },
+    {
+      icon: <FaPhone />,
+      url: "tel:+919440437779",
+      label: "Phone",
+      display: "+91 9440437779",
+    },
+  ];
+
+  const bgGradient =
+    "bg-gradient-to-br from-gray-50 via-blue-50 to-gray-200 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900";
+
+  const menuVariants = {
+    hidden: { y: -20, opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: { duration: 0.3 } },
+    exit: { y: -20, opacity: 0, transition: { duration: 0.2 } },
+  };
+
+  // Don't render until client-side mounted to prevent SSR hydration error
+  if (!mounted || darkMode === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <span className="text-xl">Loading...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={darkMode ? "dark" : ""}>
+      <Head>
+        <title>Narendra Reddy - Portfolio</title>
+        <meta
+          name="description"
+          content="Software Engineer Portfolio - Java, Spring Boot, Microservices"
+        />
+        <meta
+          name="keywords"
+          content="Java Developer, Spring Boot, Microservices, Kafka"
+        />
+      </Head>
+      <div className={`min-h-screen ${bgGradient} text-gray-900 dark:text-white`}>
+        {/* NAVBAR */}
+        <header className="fixed top-0 left-0 w-full z-50 bg-white/90 dark:bg-gray-900/95 backdrop-blur shadow-md">
+          <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
+            <h1 className="text-3xl lg:text-2xl font-black tracking-wide text-blue-600 dark:text-blue-300">
+              Narendra
+            </h1>
+            {/* Desktop Nav */}
+            <nav className="hidden md:flex gap-8 text-lg font-medium">
+              <a href="#about" className="hover:text-blue-500 transition-colors">About</a>
+              <a href="#skills" className="hover:text-blue-500">Skills</a>
+              <a href="#education" className="hover:text-blue-500">Education</a>
+              <a href="#experience" className="hover:text-blue-500">Experience</a>
+              <a href="#projects" className="hover:text-blue-500">Projects</a>
+              <a href="#certifications" className="hover:text-blue-500">Certifications</a>
+            </nav>
+            {/* Right side */}
+            <div className="flex items-center space-x-2">
+              {mounted && (
+                <button
+                  aria-label="Toggle theme"
+                  onClick={() => setDarkMode((x) => !x)}
+                  className="p-2 bg-gray-200 dark:bg-gray-700 rounded-full focus:outline-none hover:scale-110 transition-transform"
+                  title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                >
+                  {darkMode ? (
+                    <span role="img" aria-label="light mode">🌞</span>
+                  ) : (
+                    <span role="img" aria-label="dark mode">🌙</span>
+                  )}
+                </button>
+              )}
+              {/* Hamburger */}
+              <button
+                onClick={() => setMenuOpen((m) => !m)}
+                className="md:hidden ml-2 p-2 rounded hover:bg-blue-50 dark:hover:bg-gray-600 transition"
+                aria-label="Open menu"
+              >
+                <span className="text-2xl">☰</span>
+              </button>
+            </div>
+          </div>
+          {/* Mobile Menu */}
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                variants={menuVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="md:hidden absolute top-full left-0 w-full bg-white dark:bg-gray-900 shadow-lg py-4 px-8 z-40"
+              >
+                <nav className="flex flex-col gap-5 text-lg">
+                  <a href="#about" className="hover:text-blue-500" onClick={() => setMenuOpen(false)}>
+                    About
+                  </a>
+                  <a href="#skills" onClick={() => setMenuOpen(false)}>Skills</a>
+                  <a href="#education" onClick={() => setMenuOpen(false)}>Education</a>
+                  <a href="#experience" onClick={() => setMenuOpen(false)}>Experience</a>
+                  <a href="#projects" onClick={() => setMenuOpen(false)}>Projects</a>
+                  <a href="#certifications" onClick={() => setMenuOpen(false)}>Certifications</a>
+                </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </header>
+
+        {/* HERO SECTION */}
+        <motion.section
+          id="about"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="pt-32 md:pt-36 pb-12 mx-auto max-w-4xl px-6 text-center"
+        >
+          <motion.img
+            src="/profile.jpg"
+            alt="Narendra Reddy"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6 }}
+            className="w-36 h-36 md:w-48 md:h-48 rounded-full object-cover border-4 border-blue-500 shadow-xl mx-auto mb-7"
+          />
+          <h1 className="text-4xl md:text-5xl font-extrabold mb-2 tracking-tight">
+            Narendra Reddy
+          </h1>
+          <h2 className="text-2xl md:text-3xl font-semibold text-blue-500 dark:text-blue-300 mb-4">
+            Software Engineer
+          </h2>
+          <hr className="w-24 border-blue-400 mx-auto mb-5 opacity-30" />
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            className="max-w-2xl mx-auto text-lg md:text-xl text-gray-700 dark:text-gray-200 leading-relaxed"
+          >
+            Java • Spring Boot • Microservices • Kafka • AWS • Distributed Cloud Systems • Event Streaming • API Design
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5, duration: 0.6 }}
+            className="max-w-3xl text-center mt-4 mb-4 text-lg text-gray-600 dark:text-gray-300"
+          >
+            Results-driven backend engineer with a proven track record in architecting and developing scalable, cloud-native microservices and distributed systems. Deep expertise in Java, Spring Boot, event-driven design, and real-time data streaming with Apache Kafka. Skilled in RESTful API design, CI/CD automation, and deploying resilient solutions on AWS. Passionate about building secure, high-performance platforms that power mission-critical business applications.
+          </motion.p>
+          <motion.a
+            href="https://drive.google.com/file/d/1ix9nHG6NNBd8cK9G6oBi6ZCtTGV1high/view?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7, duration: 0.5 }}
+            className="mt-6 inline-block px-8 py-3 bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 text-white rounded-lg shadow-lg text-lg font-medium transition"
+          >
+            Download Resume
+          </motion.a>
+        </motion.section>
+
+        {/* SKILLS SECTION */}
+        <section
+          id="skills"
+          className="max-w-4xl mx-auto py-10 px-6"
+        >
+          <h2 className="text-3xl font-extrabold mb-6 text-blue-700 dark:text-blue-400 text-center">
+            Skills
+          </h2>
+          <div className="flex flex-wrap gap-4 justify-center text-base">
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Java
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Spring Boot
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Microservices Architecture
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              REST API Development
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Apache Kafka
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              AWS (EC2, S3, Lambda)
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Docker & Kubernetes
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Jenkins & CI/CD
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              SQL & NoSQL Databases
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Event-Driven Architecture
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              API Design & Documentation
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Git & GitHub
+            </span>
+            <span className="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-md font-semibold text-blue-800 dark:text-blue-200">
+              Agile Methodologies
+            </span>
+          </div>
+        </section>
+
+        {/* EDUCATION */}
+        <section id="education" className="max-w-4xl mx-auto p-8 py-12">
+          <h2 className="text-3xl font-extrabold mb-6 text-blue-700 dark:text-blue-400">
+            Education
+          </h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow border border-blue-100 dark:border-gray-700">
+              <h3 className="text-xl font-bold">Saveetha School of Engineering</h3>
+              <p className="font-semibold">B.E ECE (2018 - 2022)</p>
+            </div>
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow border border-blue-100 dark:border-gray-700">
+              <h3 className="text-xl font-bold">Sri Chaitanya Junior College</h3>
+              <p className="font-semibold">Intermediate (2016 - 2018)</p>
+            </div>
+          </div>
+        </section>
+
+        {/* PROJECTS */}
+        <section id="projects" className="bg-white dark:bg-gray-800 py-12 px-6">
+          <div className="max-w-6xl mx-auto">
+            <h2 className="text-3xl font-extrabold mb-7 text-blue-700 dark:text-blue-400">
+              Projects
+            </h2>
+            <div className="grid md:grid-cols-2 gap-7">
+              {/* Project 1 */}
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                className="bg-gray-50 dark:bg-gray-900 border border-blue-100 dark:border-gray-700 rounded-xl p-6 shadow-lg"
+              >
+                <h3 className="text-xl font-bold mb-2 text-blue-500">Healthcare Benefits Enrollment Platform – Alight Solutions</h3>
+                <p className="text-gray-800 dark:text-gray-200 text-base">
+                  Enhanced a large-scale healthcare benefits enrollment platform for US clients. Developed backend enhancements using Java, Spring Boot, REST APIs; updated eligibility rules, implemented configuration-driven logic, new validations, improved DTOs, response formatting, and Open Enrollment backend logic. Improved exception handling (<code className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded">@RestControllerAdvice</code>). Tested APIs with Postman/JUnit.
+                </p>
+              </motion.div>
+              {/* Project 2 */}
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                className="bg-gray-50 dark:bg-gray-900 border border-blue-100 dark:border-gray-700 rounded-xl p-6 shadow-lg"
+              >
+                <h3 className="text-xl font-bold mb-2 text-blue-500">DIGI Bank (DBS Singapore) – ORP Reconciliation Engine</h3>
+                <p className="text-gray-800 dark:text-gray-200 text-base">
+                  Built a reconciliation engine to process trade data (Kafka, CSV/TXT). System performed maker–checker reconciliation and detailed reporting. Developed microservices with Java, Spring Boot, Kafka, REST; handled CI/CD deployment, UAT, production support, and alerting.
+                </p>
+              </motion.div>
+              {/* Project 3 */}
+              <motion.div
+                whileHover={{ scale: 1.03 }}
+                className="bg-gray-50 dark:bg-gray-900 border border-blue-100 dark:border-gray-700 rounded-xl p-6 shadow-lg md:col-span-2"
+              >
+                <h3 className="text-xl font-bold mb-2 text-blue-500">Elite Healthcare – Workflow Automation</h3>
+                <p className="text-gray-800 dark:text-gray-200 text-base">
+                  Developed microservices for automated healthcare workflow navigation. Built real-time Kafka streaming modules, improved workflow accuracy & scalability, ensured reliable deployments using Jenkins, Docker, Kubernetes.
+                </p>
+              </motion.div>
+            </div>
+            {/* Professional Summary */}
+            <div className="mt-10 bg-blue-50 dark:bg-gray-900/80 border border-blue-200 dark:border-gray-700 p-6 rounded-lg shadow">
+              <h3 className="text-2xl font-semibold mb-2 text-blue-600 dark:text-blue-400">
+                Professional Summary
+              </h3>
+              <p className="text-lg text-gray-800 dark:text-gray-200">
+                Immediate joiner with <strong>3+ years of experience</strong> as a Java Developer. Expertise in Java, Spring Boot, Microservices, REST APIs, Kafka, CI/CD pipelines, Jenkins, Docker, and Kubernetes. <br />
+                Worked for global clients like <strong>DBS Singapore (DIGI Bank)</strong>, <strong>Alight Solutions</strong>, and <strong>Elite Healthcare</strong>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* CERTIFICATIONS */}
+        <section id="certifications" className="max-w-4xl mx-auto py-12 px-6">
+          <h2 className="text-3xl font-extrabold mb-6 text-blue-700 dark:text-blue-400">
+            Certifications
+          </h2>
+          <ul className="list-disc ml-8 space-y-2 text-base md:text-lg text-gray-700 dark:text-gray-200">
+            <li>Java Spring Boot Developer – Udemy</li>
+            <li>Kafka Fundamentals – Udemy</li>
+            <li>Microservices Architecture – Coursera</li>
+          </ul>
+        </section>
+
+        {/* CONTACT LINKS */}
+        <section id="contact" className="py-12 px-6">
+          <div className="max-w-xl mx-auto text-center bg-white dark:bg-gray-800 rounded-xl shadow border border-blue-100 dark:border-gray-700 py-7">
+            <h2 className="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-3">
+              Contact Me
+            </h2>
+            <div className="flex flex-col items-center gap-4">
+              {contacts.map(({ icon, url, label, display }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-5 py-2 rounded hover:bg-blue-100 dark:hover:bg-blue-900 transition text-lg text-blue-700 dark:text-blue-200"
+                  title={label}
+                >
+                  <span className="text-2xl">{icon}</span>
+                  <span className="font-medium">{display}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer className="bg-gray-900 text-white py-6 text-center">
+          <p className="tracking-wide">&copy; 2025 Narendra Reddy. All Rights Reserved.</p>
+        </footer>
+      </div>
+    </div>
+  );
+}
